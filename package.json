@@ -9,6 +9,7 @@
   "scripts": {
     "dev": "node --watch src/server.js",
     "dev:frontend": "vite",
+    "build": "vite build",
     "build:frontend": "vite build",
     "start": "node src/server.js",
     "test": "vitest run",
