@@ -32,6 +32,13 @@ const healthHandler = (_req, res) => {
   res.status(200).json({ status: 'ok' });
 };
 
+app.get('/', (_req, res) => {
+  res.status(200).json({
+    success: true,
+    message: 'DocChat API is running successfully',
+    status: 'healthy',
+  });
+});
 app.get('/health', healthHandler);
 app.get('/api/v1/health', healthHandler);
 app.use('/api/v1/auth', authRouter);

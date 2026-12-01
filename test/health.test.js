@@ -10,6 +10,19 @@ errorTestApp.get('/api/v1/test-error', () => {
 });
 errorTestApp.use(notFoundHandler, errorHandler);
 
+describe('GET /', () => {
+  it('returns the API status message', async () => {
+    const response = await request(app).get('/');
+
+    expect(response.status).toBe(200);
+    expect(response.body).toEqual({
+      success: true,
+      message: 'DocChat API is running successfully',
+      status: 'healthy',
+    });
+  });
+});
+
 describe('GET /api/v1/health', () => {
   it('returns the API health status', async () => {
     const response = await request(app).get('/api/v1/health');
