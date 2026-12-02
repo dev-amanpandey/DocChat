@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import ReactMarkdown from 'react-markdown';
 import './styles.css';
+import LandingPage from './LandingPage.jsx';
 
 const API_BASE = (import.meta.env.VITE_API_BASE_URL || 'http://localhost:3000/api/v1').replace(/\/$/, '');
 const INSUFFICIENT = 'The documents do not contain enough information to answer this question.';
@@ -52,7 +53,7 @@ function ThemeToggle({ theme, onToggle }) {
 }
 
 function Login({ onLogin, notice, theme, onToggleTheme }) {
-  const [mode, setMode] = useState('login');
+  const [mode, setMode] = useState(() => new URLSearchParams(window.location.search).get('auth') === 'signup' ? 'register' : 'login');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   async function submit(event) {
@@ -76,7 +77,7 @@ function Login({ onLogin, notice, theme, onToggleTheme }) {
     <label>Password<input type="password" name="password" autoComplete={mode === 'login' ? 'current-password' : 'new-password'} minLength="8" required /></label>
     {error && <div className="notice error" role="alert">{error}</div>}
     <button className="primary full" disabled={busy}>{busy ? 'Connecting…' : mode === 'login' ? 'Sign in' : 'Create account'} <span>→</span></button>
-    <p className="auth-switch">{mode === 'login' ? 'New to DocChat?' : 'Already have an account?'} <button type="button" className="text-button" onClick={() => { setMode(mode === 'login' ? 'register' : 'login'); setError(''); }}>{mode === 'login' ? 'Create an account' : 'Sign in'}</button></p>
+    <p className="auth-switch">{mode === 'login' ? 'New to DocChat?' : 'Already have an account?'} <button type="button" className="text-button" onClick={() => { const next = mode === 'login' ? 'register' : 'login'; setMode(next); window.history.replaceState({}, '', next === 'register' ? '/?auth=signup' : '/?auth=signin'); setError(''); }}>{mode === 'login' ? 'Create an account' : 'Sign in'}</button></p>
   </form></main>;
 }
 
@@ -227,7 +228,11 @@ function App() {
   }
   function onComposerKey(event) { if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); sendMessage(); } }
 
-  if (!token) return <Login onLogin={handleAuth} notice={authNotice} theme={theme} onToggleTheme={toggleTheme} />;
+  if (!token) {
+    const authRoute = new URLSearchParams(window.location.search).get('auth');
+    if (authNotice || authRoute === 'signin' || authRoute === 'signup') return <Login onLogin={handleAuth} notice={authNotice} theme={theme} onToggleTheme={toggleTheme} />;
+    return <LandingPage />;
+  }
   const readyDocs = documents.filter((doc) => doc.status === 'ready' && doc.embeddingStatus === 'ready');
   const visibleDocs = documents.filter((doc) => doc.originalName.toLowerCase().includes(docFilter.toLowerCase()));
   const activeMessages = activeChat?.messages || [];
